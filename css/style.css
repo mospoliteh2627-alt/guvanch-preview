@@ -17,6 +17,8 @@
   --glow-a: rgba(95, 227, 198, 0.16);
   --glow-b: rgba(122, 162, 255, 0.13);
   --grid: rgba(255, 255, 255, 0.035);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 html[data-theme="light"] {
@@ -54,6 +56,7 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
   overflow-x: clip;
+  padding-top: var(--safe-top);
 }
 
 body.no-scroll { overflow: hidden; }
@@ -122,6 +125,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
+  padding-top: var(--safe-top);
   background: transparent;
   border-bottom: 1px solid transparent;
   transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
@@ -776,11 +780,13 @@ html[data-theme="light"] .icon-moon { display: block; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
+  min-width: 0;
 }
-.footer-brand { display: flex; align-items: center; gap: 12px; }
+.footer-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+.footer-brand > div { min-width: 0; }
 .footer-brand b { display: block; font-size: 14px; }
-.footer-brand span { display: block; font-size: 12px; color: var(--muted); }
-.footer-nav { display: flex; gap: 20px; }
+.footer-brand span { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 12px 18px; max-width: 100%; }
 .footer-nav a { font-size: 13px; color: var(--muted); }
 .footer-nav a:hover { color: var(--text); }
 .footer-note { font-size: 12px; color: var(--muted-2); }
@@ -829,14 +835,18 @@ html[data-theme="light"] .icon-moon { display: block; }
   .contact-card { grid-template-columns: 1fr; padding: 34px; gap: 28px; }
 }
 
-@media (max-width: 760px) {
-  .container { width: min(1120px, 100% - 32px); }
-  .header-cta { display: none; }
+/* шапка уходит в бургер раньше 760px: до 900px меню и иконки не помещаются */
+@media (max-width: 900px) {
+  .header-cta, .header-cv { display: none; }
   .burger { display: block; }
+  .header-inner { gap: 12px; }
+  .header-actions { gap: 6px; }
+  .icon-btn, .burger { width: 44px; height: 44px; }
+  .logo-mark { width: 40px; height: 40px; }
 
   .nav {
     position: fixed;
-    inset: 76px 0 auto;
+    inset: calc(76px + var(--safe-top)) 0 auto;
     display: none;
     flex-direction: column;
     align-items: stretch;
@@ -846,10 +856,20 @@ html[data-theme="light"] .icon-moon { display: block; }
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--line);
+    box-shadow: 0 26px 40px -36px rgba(0, 0, 0, 0.85);
   }
   .nav.is-open { display: flex; }
   .nav a { padding: 13px 14px; font-size: 15px; }
   .nav a.is-active::after { display: none; }
+  
+  .carousel-arrow { width: 44px; height: 44px; }
+  .carousel-dot { position: relative; }
+  .carousel-dot::before { content: ""; position: absolute; inset: -10px; }
+  .carousel-toggle::before { content: ""; position: absolute; inset: -8px; }
+}
+
+@media (max-width: 760px) {
+  .container { width: min(1120px, 100% - 32px); }
 
   .hero { padding-top: 118px; }
   .hero h1 { font-size: clamp(2.2rem, 9vw, 3rem); }
@@ -860,10 +880,10 @@ html[data-theme="light"] .icon-moon { display: block; }
   .section { padding: 64px 0; }
   .project-body { padding: 22px; }
   .project-art { min-height: 190px; }
-  .about-photo { max-width: 260px; }
+  .about-photo { max-width: 260px; margin-inline: auto; }
   .contact-card { padding: 26px; border-radius: 24px; }
   .contact-actions .btn { width: 100%; }
-  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-inner { flex-direction: column; align-items: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1638,7 +1658,6 @@ html[data-theme="light"] .contact-card {
 .carousel-toggle:hover { color: var(--accent); border-color: var(--accent); }
 
 @media (max-width: 760px) {
-  .header-cv { display: none; }
   .hiring p { font-size: 12.5px; }
 }
 
@@ -1713,11 +1732,8 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
 .transcript summary:hover { color: var(--accent); }
 .transcript p { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-/* CV в мобильном меню */
+/* CV в мобильном меню: показывается вместе с бургером (max-width: 900px) */
 .nav-cv { display: none; }
-@media (max-width: 760px) {
-  .nav-cv { display: block; }
-}
 
 /* ---------- страница резюме ---------- */
 
@@ -1782,7 +1798,7 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
 .to-top {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: calc(22px + var(--safe-bottom));
   width: 44px;
   height: 44px;
   display: grid;
@@ -1975,4 +1991,45 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
 .repos-all:hover { color: var(--accent); }
 @media (max-width: 760px) {
   .repos { grid-template-columns: 1fr; }
+}
+
+/* ---------- узкие телефоны: 320–430px ---------- */
+
+@media (max-width: 430px) {
+  /* на узком экране в шапке остаются тема и меню, мессенджеры — в контактах */
+  .header-actions .icon-btn[href^="https://t.me"],
+  .header-actions .icon-btn[href^="https://max.ru"] { display: none; }
+  .hero-cta { flex-direction: column; align-items: stretch; }
+  .hero-cta .btn { width: 100%; }
+  .hero-meta { gap: 10px; }
+  .hero-meta b { font-size: 1.15rem; }
+  .hero-meta span { font-size: 11px; line-height: 1.35; }
+  .hero h1 { font-size: clamp(1.95rem, 8.6vw, 2.5rem); }
+  .hiring { gap: 10px; }
+  .hiring .btn { width: 100%; }
+  .project-body { padding: 20px; }
+  .project h3 { font-size: 1.28rem; }
+  .project-links { gap: 12px; }
+  .case-btn { padding: 9px 13px; }
+  .footer-nav { gap: 8px 16px; }
+  .footer-nav a { padding: 4px 0; }
+  .messengers { gap: 8px; }
+  .messengers .btn { padding-left: 10px; padding-right: 10px; font-size: 13.5px; }
+}
+
+/* CV в мобильном меню — правило ниже базового .nav-cv */
+@media (max-width: 900px) {
+  .nav-cv { display: block; }
+}
+
+/* ---------- тач-цели на мобильных (после всех базовых правил) ---------- */
+
+@media (max-width: 900px) {
+  .carousel-arrow { width: 44px; height: 44px; font-size: 16px; }
+  .carousel-toggle { width: 36px; height: 36px; top: 18px; right: 18px; padding: 0; font-size: 12px; }
+  .filter { padding: 11px 16px; }
+  .case-btn { padding: 10px 14px; }
+  .link-arrow { padding: 8px 0; }
+  .profile-link, .repos-all, .repo-links a { padding: 8px 0; }
+  .socials a, .footer-nav a { padding: 6px 0; }
 }
