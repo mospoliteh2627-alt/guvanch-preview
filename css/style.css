@@ -2076,3 +2076,10 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
 }
 .pub-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pub-list-more { margin-top: 0; border-top: 0; }
+
+.awards-list b { color: var(--text); font-weight: 650; }
+.awards-list a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
