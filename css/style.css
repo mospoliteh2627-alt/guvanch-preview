@@ -2063,3 +2063,16 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
   text-underline-offset: 2px;
 }
 .pub-list i a:hover { text-decoration-thickness: 2px; }
+
+/* полный список публикаций под раскрывающимся блоком */
+.pub-more { margin-top: 8px; }
+.pub-more summary {
+  cursor: pointer;
+  padding: 14px 0 12px;
+  font-size: .92rem;
+  font-weight: 650;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+}
+.pub-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pub-list-more { margin-top: 0; border-top: 0; }
