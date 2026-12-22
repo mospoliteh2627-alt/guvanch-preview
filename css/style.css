@@ -2614,3 +2614,11 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
    и сталкивает картинку во вторую строку (Safari показывал слайд срезанным).
    Flex-центрирование одинаково работает в Chrome, Firefox и Safari. */
 .slide { display: flex; align-items: center; justify-content: center; }
+
+/* Мобильная вычитка 22.12.2026:
+   1) .footer-brand span перебивал цвет и кегль .logo-mark → «ГШ» в футере было серым.
+   2) точки-разделители trust-list при переносе строки оказывались в начале строки. */
+.footer-brand .logo-mark { display: grid; place-items: center; color: var(--accent-ink); font-size: 13px; line-height: 1.2; }
+@media (max-width: 980px) {
+  .trust-list li + li::before { display: none; }
+}
