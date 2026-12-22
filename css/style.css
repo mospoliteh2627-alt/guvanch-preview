@@ -2359,3 +2359,169 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
 .ach-invite a { color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 980px) { .audience { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .topic-list { grid-template-columns: 1fr; } .year-more > span:first-child { flex-direction: column; align-items: flex-start; gap: 8px; } }
+
+/* ============================================================
+   v3 — 3D-глубина
+   Сцена героя: перспектива, наклон за курсором, слои и блик.
+   Карточки: лёгкий наклон + параллакс изображения.
+   Всё включается только при точном указателе и без reduce-motion.
+   ============================================================ */
+
+.hero-scene { position: relative; }
+.hero-chip, .hero-glare { display: none; }
+
+@media (min-width: 981px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-scene {
+    perspective: 1500px;
+    perspective-origin: 64% 32%;
+  }
+
+  .hero-rig {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--rig-rx, 2.2) * 1deg)) rotateY(calc(var(--rig-ry, -5) * 1deg));
+    transition: transform .7s cubic-bezier(.22, 1, .36, 1);
+    will-change: transform;
+  }
+  .hero-scene.is-tilting .hero-rig { transition-duration: .18s; }
+
+  /* толщина «колоды»: второй слой позади карточки */
+  .hero-rig::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    border: 1px solid var(--line);
+    background: linear-gradient(160deg, var(--surface-2), var(--surface));
+    opacity: .85;
+    transform: translate3d(16px, 18px, -48px);
+    pointer-events: none;
+  }
+
+  /* мягкая тень под парящей карточкой */
+  .hero-scene::before {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 4%;
+    bottom: -22px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(13, 35, 70, .26), transparent 72%);
+    filter: blur(14px);
+    pointer-events: none;
+  }
+
+  .hero-chip {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 22px 40px -26px rgba(13, 35, 70, .55);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: chipFloat 7s ease-in-out infinite;
+  }
+  .hero-chip b { font-weight: 750; letter-spacing: -.01em; }
+  .hero-chip > span { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  .hero-chip-a { top: -22px; left: -26px; transform: translateZ(74px); }
+  .hero-chip-b { right: -22px; bottom: 58px; transform: translateZ(54px); animation-delay: -3.5s; }
+  .hero-chip-b i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  @keyframes chipFloat {
+    50% { translate: 0 -7px; }
+  }
+
+  .hero-glare {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--gx, 72%) var(--gy, 26%), rgba(255, 255, 255, .32), transparent 62%);
+    mix-blend-mode: soft-light;
+    transform: translateZ(32px);
+    transition: opacity .35s ease;
+  }
+  .hero-scene.is-tilting .hero-glare { opacity: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project.is-tilting,
+  .service.is-tilting {
+    transform: perspective(1200px)
+      rotateX(calc(var(--tilt-x, 0) * 1deg))
+      rotateY(calc(var(--tilt-y, 0) * 1deg))
+      translateY(-5px);
+    transition: transform .14s ease-out, border-color .25s ease, box-shadow .3s ease;
+  }
+  .project.is-tilting {
+    box-shadow: 0 34px 64px -40px color-mix(in srgb, var(--accent) 55%, transparent), 0 12px 26px -22px rgba(13, 35, 70, .45);
+  }
+
+  .project-art img { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+  .project.is-tilting .project-art.has-shot img,
+  .project.is-tilting .project-art.art-clinic img {
+    transform: translate3d(calc(var(--tilt-y, 0) * -.7px), calc(var(--tilt-x, 0) * .7px), 0) scale(1.035);
+    transition-duration: .18s;
+  }
+  .service-icon { transition: transform .3s ease; }
+  .service.is-tilting .service-icon { transform: translateY(-2px); }
+}
+
+/* Появление заголовков секций: лёгкий доворот из глубины */
+@media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
+  .section-head[data-reveal] {
+    transform: perspective(900px) translateY(20px) rotateX(6deg);
+    transform-origin: 50% 100%;
+  }
+  .section-head[data-reveal].is-visible { transform: none; }
+}
+
+/* Смена слайда карусели: карточка доворачивается из глубины */
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-stage { perspective: 900px; }
+  .slide {
+    transform: translate3d(0, 0, -48px) rotateY(-10deg);
+    transform-origin: 50% 50%;
+    transition: opacity .45s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+  }
+  .slide.is-active { transform: none; }
+}
+
+/* на узких десктопах чипы не выходят за пределы контейнера */
+@media (min-width: 981px) and (max-width: 1180px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-chip-a { left: -10px; }
+  .hero-chip-b { right: -8px; }
+}
+
+/* точки карусели: запас размера — в 3D-наклоне габарит чуть меньше 24px */
+.carousel-dot, .carousel-dot.is-active { width: 28px; height: 28px; }
+
+/* шапка: на 901–1120px меню умещается в одну строку (раньше «Обо мне» переносилось) */
+@media (min-width: 901px) and (max-width: 1120px) {
+  .header-inner { gap: 10px; }
+  .nav { gap: 0; }
+  .nav a { padding: 8px; font-size: 13px; white-space: nowrap; }
+  .header-cv { padding: 8px 4px; font-size: 13px; white-space: nowrap; }
+  .header-actions { gap: 6px; }
+  .header-actions .icon-btn { width: 38px; height: 38px; }
+  .logo-text { display: none; }
+}

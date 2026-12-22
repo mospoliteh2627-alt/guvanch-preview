@@ -225,30 +225,78 @@
     });
   }
 
-  /* подсветка карточек под курсором */
+  /* ---------- 3D: подсветка и наклон карточек ---------- */
+  var tiltOn = !reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.querySelectorAll('.project, .service').forEach(function (card) {
-    card.addEventListener('mousemove', function (e) {
+    var frame = 0;
+    var tx = 0;
+    var ty = 0;
+    var max = card.classList.contains('project-wide') ? 2.6 : 3.4;
+
+    card.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
       var rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+      card.style.setProperty('--mx', mx + 'px');
+      card.style.setProperty('--my', my + 'px');
+      if (!tiltOn || !rect.width || !rect.height) return;
+      tx = (mx / rect.width - 0.5) * 2 * max;
+      ty = (my / rect.height - 0.5) * 2 * max;
+      card.classList.add('is-tilting');
+      if (!frame) frame = requestAnimationFrame(function () {
+        frame = 0;
+        card.style.setProperty('--tilt-y', tx.toFixed(2));
+        card.style.setProperty('--tilt-x', (-ty).toFixed(2));
+      });
     }, { passive: true });
+
+    function resetTilt() {
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      card.classList.remove('is-tilting');
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    }
+    card.addEventListener('pointerleave', resetTilt);
+    card.addEventListener('pointercancel', resetTilt);
   });
 
-  /* наклон мокапа */
-  var visual = document.querySelector('.hero-visual');
-  var mock = visual ? visual.querySelector('.mock') : null;
-  if (visual && mock && !reduce && window.matchMedia('(hover: hover) and (min-width: 981px)').matches) {
-    visual.addEventListener('mousemove', function (e) {
-      var rect = visual.getBoundingClientRect();
-      var dx = (e.clientX - rect.left) / rect.width - 0.5;
-      var dy = (e.clientY - rect.top) / rect.height - 0.5;
-      mock.style.setProperty('--ry', (dx * 7).toFixed(2) + 'deg');
-      mock.style.setProperty('--rx', (-dy * 6).toFixed(2) + 'deg');
+  /* ---------- 3D: сцена героя ---------- */
+  var heroScene = document.getElementById('hero-scene');
+  var heroRig = document.getElementById('hero-rig');
+  if (heroScene && heroRig && tiltOn) {
+    var heroFrame = 0;
+    var heroX = 0.5;
+    var heroY = 0.5;
+
+    function applyHeroTilt() {
+      heroFrame = 0;
+      heroRig.style.setProperty('--rig-rx', (2.2 - (heroY - 0.5) * 6.5).toFixed(2));
+      heroRig.style.setProperty('--rig-ry', (-5 + (heroX - 0.5) * 9).toFixed(2));
+      heroRig.style.setProperty('--gx', (heroX * 100).toFixed(1) + '%');
+      heroRig.style.setProperty('--gy', (heroY * 100).toFixed(1) + '%');
+    }
+
+    heroScene.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var rect = heroScene.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      heroX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      heroY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      heroScene.classList.add('is-tilting');
+      if (!heroFrame) heroFrame = requestAnimationFrame(applyHeroTilt);
     }, { passive: true });
-    visual.addEventListener('mouseleave', function () {
-      mock.style.setProperty('--ry', '0deg');
-      mock.style.setProperty('--rx', '0deg');
-    });
+
+    function resetHero() {
+      if (heroFrame) { cancelAnimationFrame(heroFrame); heroFrame = 0; }
+      heroScene.classList.remove('is-tilting');
+      heroRig.style.removeProperty('--rig-rx');
+      heroRig.style.removeProperty('--rig-ry');
+      heroRig.style.removeProperty('--gx');
+      heroRig.style.removeProperty('--gy');
+    }
+    heroScene.addEventListener('pointerleave', resetHero);
+    heroScene.addEventListener('pointercancel', resetHero);
   }
 
   /* волна на кнопках */
