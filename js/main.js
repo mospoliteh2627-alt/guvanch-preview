@@ -225,13 +225,13 @@
     });
   }
 
-  /* ---------- 3D: подсветка и наклон карточек ---------- */
+  /* ---------- 3D: карточки — наклон, блик, светящийся контур ---------- */
   var tiltOn = !reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.querySelectorAll('.project, .service').forEach(function (card) {
     var frame = 0;
     var tx = 0;
     var ty = 0;
-    var max = card.classList.contains('project-wide') ? 2.6 : 3.4;
+    var max = card.classList.contains('project-wide') ? 3 : 4.2;
 
     card.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
@@ -261,42 +261,104 @@
     card.addEventListener('pointercancel', resetTilt);
   });
 
-  /* ---------- 3D: сцена героя ---------- */
+  /* ---------- 3D: герой — пружинная камера ---------- */
+  /* Один rAF-контур: пружина наклона, автономный дрейф, блик и отъезд при скролле.
+     Работает только пока сцена видна и вкладка активна. */
   var heroScene = document.getElementById('hero-scene');
   var heroRig = document.getElementById('hero-rig');
   if (heroScene && heroRig && tiltOn) {
-    var heroFrame = 0;
-    var heroX = 0.5;
-    var heroY = 0.5;
+    var hero = {
+      px: 0,
+      py: 0,
+      rx: 2.2,
+      ry: -5,
+      vx: 0,
+      vy: 0,
+      scroll: 0,
+      pointer: false,
+      inView: true,
+      raf: 0,
+      last: 0
+    };
 
-    function applyHeroTilt() {
-      heroFrame = 0;
-      heroRig.style.setProperty('--rig-rx', (2.2 - (heroY - 0.5) * 6.5).toFixed(2));
-      heroRig.style.setProperty('--rig-ry', (-5 + (heroX - 0.5) * 9).toFixed(2));
-      heroRig.style.setProperty('--gx', (heroX * 100).toFixed(1) + '%');
-      heroRig.style.setProperty('--gy', (heroY * 100).toFixed(1) + '%');
+    function heroFrame(now) {
+      hero.raf = 0;
+      if (!hero.inView || document.hidden) return;
+
+      var dt = hero.last ? Math.min(0.033, (now - hero.last) / 1000) : 0.016;
+      hero.last = now;
+      var t = now / 1000;
+
+      var targetRx;
+      var targetRy;
+      if (hero.pointer) {
+        targetRx = 2.2 - hero.py * 6.5;
+        targetRy = -5 + hero.px * 9;
+      } else {
+        targetRx = 2.2 + Math.cos(t * 0.5) * 1.2;
+        targetRy = -5 + Math.sin(t * 0.38) * 1.9;
+      }
+
+      /* затухающая пружина: чуть быстрее при приходе, без резких остановок */
+      var stiffness = 90;
+      var damping = 18;
+      hero.vx += ((targetRx - hero.rx) * stiffness - hero.vx * damping) * dt;
+      hero.vy += ((targetRy - hero.ry) * stiffness - hero.vy * damping) * dt;
+      hero.rx += hero.vx * dt;
+      hero.ry += hero.vy * dt;
+
+      /* при скролле камера отъезжает вглубь и опускается — сцена «отступает» */
+      var sTarget = Math.min(1, Math.max(0, window.scrollY / 480));
+      hero.scroll += (sTarget - hero.scroll) * Math.min(1, dt * 8);
+
+      heroRig.style.setProperty('--rig-rx', hero.rx.toFixed(2));
+      heroRig.style.setProperty('--rig-ry', hero.ry.toFixed(2));
+      heroRig.style.setProperty('--rig-drop', (hero.scroll * 30).toFixed(1));
+      heroRig.style.setProperty('--rig-z', (-hero.scroll * 80).toFixed(1));
+
+      hero.raf = requestAnimationFrame(heroFrame);
+    }
+
+    function heroStart() {
+      if (!hero.raf && hero.inView && !document.hidden) {
+        hero.last = 0;
+        hero.raf = requestAnimationFrame(heroFrame);
+      }
+    }
+    function heroStop() {
+      if (hero.raf) cancelAnimationFrame(hero.raf);
+      hero.raf = 0;
     }
 
     heroScene.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       var rect = heroScene.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      heroX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      heroY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      hero.px = Math.min(0.5, Math.max(-0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      hero.py = Math.min(0.5, Math.max(-0.5, (e.clientY - rect.top) / rect.height - 0.5));
+      hero.pointer = true;
       heroScene.classList.add('is-tilting');
-      if (!heroFrame) heroFrame = requestAnimationFrame(applyHeroTilt);
+      heroRig.style.setProperty('--gx', ((hero.px + 0.5) * 100).toFixed(1) + '%');
+      heroRig.style.setProperty('--gy', ((hero.py + 0.5) * 100).toFixed(1) + '%');
     }, { passive: true });
 
-    function resetHero() {
-      if (heroFrame) { cancelAnimationFrame(heroFrame); heroFrame = 0; }
+    function heroLeave() {
+      hero.pointer = false;
       heroScene.classList.remove('is-tilting');
-      heroRig.style.removeProperty('--rig-rx');
-      heroRig.style.removeProperty('--rig-ry');
-      heroRig.style.removeProperty('--gx');
-      heroRig.style.removeProperty('--gy');
     }
-    heroScene.addEventListener('pointerleave', resetHero);
-    heroScene.addEventListener('pointercancel', resetHero);
+    heroScene.addEventListener('pointerleave', heroLeave);
+    heroScene.addEventListener('pointercancel', heroLeave);
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        hero.inView = entries[entries.length - 1].isIntersecting;
+        if (hero.inView) heroStart(); else heroStop();
+      }, { threshold: 0.05 }).observe(heroScene);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) heroStop(); else heroStart();
+    });
+    heroStart();
   }
 
   /* волна на кнопках */

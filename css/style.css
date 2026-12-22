@@ -2361,29 +2361,69 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
 @media (max-width: 620px) { .topic-list { grid-template-columns: 1fr; } .year-more > span:first-child { flex-direction: column; align-items: flex-start; gap: 8px; } }
 
 /* ============================================================
-   v3 — 3D-глубина
-   Сцена героя: перспектива, наклон за курсором, слои и блик.
-   Карточки: лёгкий наклон + параллакс изображения.
-   Всё включается только при точном указателе и без reduce-motion.
+   v3 — 3D-слой главной (22.12.2026, версия 2)
+   Без библиотек: CSS 3D + один rAF-контур в js/main.js.
+   Включается только при точном указателе и ширине >= 981px,
+   вне prefers-reduced-motion. На тач и при reduce — статично.
    ============================================================ */
 
 .hero-scene { position: relative; }
-.hero-chip, .hero-glare { display: none; }
+.hero-floor, .hero-gl, .hero-chip, .hero-glare, .hero-rim { display: none; }
 
 @media (min-width: 981px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-scene {
     perspective: 1500px;
     perspective-origin: 64% 32%;
+    animation: heroEnter 1.15s cubic-bezier(.22, 1, .36, 1) .38s both;
+  }
+  @keyframes heroEnter {
+    from { opacity: 0; transform: translateY(34px) rotateX(11deg) scale(.94); }
+    to { opacity: 1; transform: none; }
   }
 
+  /* камера: наклон и отъезд считает JS (пружина), CSS только применяет переменные */
   .hero-rig {
     position: relative;
     transform-style: preserve-3d;
-    transform: rotateX(calc(var(--rig-rx, 2.2) * 1deg)) rotateY(calc(var(--rig-ry, -5) * 1deg));
-    transition: transform .7s cubic-bezier(.22, 1, .36, 1);
+    transform:
+      translateY(calc(var(--rig-drop, 0) * 1px))
+      rotateX(calc(var(--rig-rx, 2.2) * 1deg))
+      rotateY(calc(var(--rig-ry, -5) * 1deg))
+      translateZ(calc(var(--rig-z, 0) * 1px));
     will-change: transform;
   }
-  .hero-scene.is-tilting .hero-rig { transition-duration: .18s; }
+
+  /* пол в перспективе — у сцены появляется «земля» */
+  .hero-floor {
+    display: block;
+    position: absolute;
+    left: -14%;
+    right: -14%;
+    top: 94%;
+    height: 320px;
+    transform-origin: 50% 0%;
+    transform: rotateX(74deg);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--accent) 32%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--accent) 32%, transparent) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse 55% 65% at 50% 0%, #000, transparent 76%);
+    mask-image: radial-gradient(ellipse 55% 65% at 50% 0%, #000, transparent 76%);
+    opacity: .85;
+    pointer-events: none;
+  }
+
+  /* WebGL-орбита вокруг карточки: рисует js/hero-gl.js, без опоры на JS не видна */
+  .hero-gl {
+    display: block;
+    position: absolute;
+    left: -8%;
+    top: -17%;
+    width: 126%;
+    height: 134%;
+    z-index: 0;
+    pointer-events: none;
+  }
 
   /* толщина «колоды»: второй слой позади карточки */
   .hero-rig::before {
@@ -2393,7 +2433,8 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
     border-radius: 26px;
     border: 1px solid var(--line);
     background: linear-gradient(160deg, var(--surface-2), var(--surface));
-    opacity: .85;
+    opacity: .8;
+    filter: blur(.6px);
     transform: translate3d(16px, 18px, -48px);
     pointer-events: none;
   }
@@ -2461,6 +2502,33 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
     transition: opacity .35s ease;
   }
   .hero-scene.is-tilting .hero-glare { opacity: 1; }
+
+  /* светящийся контур карточки, который идёт за курсором (маска → только рамка 1px) */
+  .hero-rim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    padding: 1px;
+    pointer-events: none;
+    background: radial-gradient(300px circle at var(--gx, 72%) var(--gy, 26%),
+      color-mix(in srgb, var(--accent) 80%, white), transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .35s ease;
+    transform: translateZ(34px);
+  }
+  .hero-scene.is-tilting .hero-rim { opacity: .9; }
+}
+
+/* на узких десктопах чипы не выходят за пределы контейнера */
+@media (min-width: 981px) and (max-width: 1180px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-chip-a { left: -10px; }
+  .hero-chip-b { right: -8px; }
+  .hero-gl { left: -2%; top: -10%; width: 104%; height: 120%; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -2475,6 +2543,28 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
   .project.is-tilting {
     box-shadow: 0 34px 64px -40px color-mix(in srgb, var(--accent) 55%, transparent), 0 12px 26px -22px rgba(13, 35, 70, .45);
   }
+
+  /* светящийся контур, привязанный к курсору */
+  .project::before,
+  .service::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 70%, white), transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .project:hover::before,
+  .service:hover::before { opacity: .85; }
 
   .project-art img { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
   .project.is-tilting .project-art.has-shot img,
@@ -2506,12 +2596,6 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
   .slide.is-active { transform: none; }
 }
 
-/* на узких десктопах чипы не выходят за пределы контейнера */
-@media (min-width: 981px) and (max-width: 1180px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-chip-a { left: -10px; }
-  .hero-chip-b { right: -8px; }
-}
-
 /* точки карусели: запас размера — в 3D-наклоне габарит чуть меньше 24px */
 .carousel-dot, .carousel-dot.is-active { width: 28px; height: 28px; }
 
@@ -2525,3 +2609,8 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
   .header-actions .icon-btn { width: 38px; height: 38px; }
   .logo-text { display: none; }
 }
+
+/* WebKit: абсолютная подпись внутри grid-слайда становится grid-элементом
+   и сталкивает картинку во вторую строку (Safari показывал слайд срезанным).
+   Flex-центрирование одинаково работает в Chrome, Firefox и Safari. */
+.slide { display: flex; align-items: center; justify-content: center; }
