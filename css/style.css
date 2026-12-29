@@ -2622,3 +2622,8 @@ html[data-theme="light"] .repo-lang-js { color: #1d55c5; }
 @media (max-width: 980px) {
   .trust-list li + li::before { display: none; }
 }
+
+/* Страница публикации: аннотация и выходные данные (29.12.2026). */
+.pub-page .case-body h2 { margin-top: 30px; }
+.pub-page .case-body h2:first-child { margin-top: 0; }
+.pub-page .case-body p { margin-top: 12px; }
