@@ -2073,6 +2073,7 @@ html[data-theme="light"] { --accent-ink: #ffffff; }
   border-bottom: 1px solid var(--line);
 }
 .pub-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pub-archive-note { margin: 0 0 6px; color: var(--muted); font-size: .84rem; line-height: 1.5; }
 .pub-list-more { margin-top: 0; border-top: 0; }
 
 .awards-list b { color: var(--text); font-weight: 650; }
