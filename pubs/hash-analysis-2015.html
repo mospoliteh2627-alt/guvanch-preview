@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ современных методов хеширования — Science Time · Гуванч Шамухаммедов</title>
+<meta name="description" content="Статья о современных методах хеширования и их применении для защиты информации (Science Time, 2015).">
+<link rel="canonical" href="https://guvanch.ru/pubs/hash-analysis-2015.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Анализ современных методов хеширования">
+<meta property="og:description" content="Статья о современных методах хеширования и их применении для защиты информации (Science Time, 2015).">
+<meta property="og:url" content="https://guvanch.ru/pubs/hash-analysis-2015.html">
+<meta property="og:image" content="https://guvanch.ru/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Анализ современных методов хеширования">
+<meta name="twitter:description" content="Статья о современных методах хеширования и их применении для защиты информации (Science Time, 2015).">
+<meta name="citation_author" content="Шамухаммедов, Гуванч">
+<meta name="citation_author" content="Хыдыров, Недир">
+<meta name="citation_author" content="Союнова, Огулджерен">
+<meta name="citation_title" content="Анализ современных методов хеширования">
+<meta name="citation_publication_date" content="2015">
+<meta name="citation_journal_title" content="Science Time">
+<meta name="citation_firstpage" content="590">
+<meta name="citation_lastpage" content="593">
+<meta name="citation_language" content="ru">
+<meta name="citation_keywords" content="современное хеширование; хеширование и хранение паролей; хеш-таблица; криптографическая хеш-функция; преобразование ключа">
+<meta name="citation_abstract" content="В статье анализируются самые распространённые современные методы хеширования. Показаны актуальность и цели их использования в тех или иных областях, основные направления применения хеширования при сверке информации, предъявляемые требования к хеш-функциям в криптографической защите. Рассмотрены методы, используемые для решения задач хеширования: AES, MD4/5, SHA, MD, RSA, и их положительные и отрицательные стороны.">
+<meta name="citation_pdf_url" content="https://guvanch.ru/pubs/hash-analysis-2015.pdf">
+<meta name="citation_fulltext_html_url" content="https://cyberleninka.ru/article/n/analiz-sovremennyh-metodov-heshirovaniya">
+<meta name="citation_abstract_html_url" content="https://guvanch.ru/pubs/hash-analysis-2015.html">
+<meta name="theme-color" content="#f7f8fc">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/theme.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Анализ современных методов хеширования",
+  "name": "Анализ современных методов хеширования",
+  "inLanguage": "ru",
+  "datePublished": "2015",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Шамухаммедов, Гуванч",
+      "url": "https://guvanch.ru/",
+      "sameAs": "https://orcid.org/0009-0008-7993-8734",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "ФГБПОУ «Медицинский колледж» (МК РАМН), Москва"
+      }
+    },
+    {
+      "@type": "Person",
+      "name": "Хыдыров, Недир",
+      "url": "https://guvanch.ru/",
+      "sameAs": "https://orcid.org/0009-0008-7993-8734",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "ФГБПОУ «Медицинский колледж» (МК РАМН), Москва"
+      }
+    },
+    {
+      "@type": "Person",
+      "name": "Союнова, Огулджерен",
+      "url": "https://guvanch.ru/",
+      "sameAs": "https://orcid.org/0009-0008-7993-8734",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "ФГБПОУ «Медицинский колледж» (МК РАМН), Москва"
+      }
+    }
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Science Time"
+  },
+  "url": "https://guvanch.ru/pubs/hash-analysis-2015.html",
+  "sameAs": [
+    "https://guvanch.ru/pubs/hash-analysis-2015.pdf",
+    "https://cyberleninka.ru/article/n/analiz-sovremennyh-metodov-heshirovaniya"
+  ],
+  "description": "Статья о современных методах хеширования и их применении для защиты информации (Science Time, 2015).",
+  "keywords": "современное хеширование; хеширование и хранение паролей; хеш-таблица; криптографическая хеш-функция; преобразование ключа",
+  "pageStart": "590",
+  "pageEnd": "593",
+  "isPartOf": {
+    "@type": "Periodical",
+    "name": "Science Time",
+    "datePublished": "2015"
+  }
+}
+</script>
+</head>
+<body class="case-page pub-page">
+<header class="case-top" id="top">
+  <div class="container case-top-inner">
+    <a class="case-back" href="../publications.html">← Публикации</a>
+    <a class="logo" href="../index.html"><span class="logo-mark">ГШ</span><span class="logo-text">guvanch<span>.ru</span></span></a>
+  </div>
+</header>
+<main>
+  <section class="case-hero">
+    <div class="container">
+      <p class="eyebrow">Публикация · 2015</p>
+      <h1>Анализ современных методов хеширования</h1>
+      <p class="case-lead">Статья о современных методах хеширования и их применении для защиты информации (Science Time, 2015).</p>
+      <ul class="case-meta">
+        <li><span>Авторы</span>Шамухаммедов, Гуванч; Хыдыров, Недир; Союнова, Огулджерен</li>
+        <li><span>Издание</span>Science Time. 2015. С. 590–593</li>
+        <li><span>Год</span>2015</li>
+      </ul>
+    </div>
+  </section>
+  <section class="case-body">
+    <div class="container">
+      <h2>Аннотация</h2><p>В статье анализируются самые распространённые современные методы хеширования. Показаны актуальность и цели их использования в тех или иных областях, основные направления применения хеширования при сверке информации, предъявляемые требования к хеш-функциям в криптографической защите. Рассмотрены методы, используемые для решения задач хеширования: AES, MD4/5, SHA, MD, RSA, и их положительные и отрицательные стороны.</p>
+      <h2>Ключевые слова</h2><p>современное хеширование; хеширование и хранение паролей; хеш-таблица; криптографическая хеш-функция; преобразование ключа.</p>
+      <h2>Полный текст и источники</h2>
+      <ul class="case-list">
+        <li><a href="hash-analysis-2015.pdf" target="_blank" rel="noopener">PDF статьи (4 с.)</a></li><li><a href="https://cyberleninka.ru/article/n/analiz-sovremennyh-metodov-heshirovaniya" target="_blank" rel="noopener">Статья на КиберЛенинке</a></li><li><a href="../publications.html">Список публикаций</a></li><li><a href="https://orcid.org/0009-0008-7993-8734" target="_blank" rel="noopener">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=fRI0wg0AAAAJ&hl=ru" target="_blank" rel="noopener">Профиль в Google Scholar</a></li><li><a href="https://elibrary.ru/author_items.asp?spin=1539-2777" target="_blank" rel="noopener">eLibrary · SPIN 1539-2777</a></li>
+      </ul>
+      <h2>Как цитировать</h2>
+      <p>Шамухаммедов Г.Х., Хыдыров Н.К., Союнова О.М. Анализ современных методов хеширования // Science Time. 2015. С. 590–593.</p>
+      <p class="updated">Полный текст — PDF статьи с КиберЛенинки (открытый доступ), 4 с.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark">ГШ</span>
+      <div><b>Гуванч Шамухаммедов</b><span>ИТ · информационная безопасность · преподавание</span></div>
+    </div>
+    <p class="footer-note">© 2026 · guvanch.ru</p>
+  </div>
+</footer>
+<a class="to-top" id="to-top" href="#top" aria-label="Наверх">↑</a>
+<script src="../js/top.js" defer></script>
+</body>
+</html>
